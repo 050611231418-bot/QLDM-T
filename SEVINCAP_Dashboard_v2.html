@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEVINCAP — Portfolio Analytics & Family Financial Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══ DESIGN TOKENS ══════════════════════════════════════════════ */
+:root {
+  --ny: #0D2B4E;   --ny2: #1A3F6A;   --ny3: #243F5E;   --ny4: #0A1F38;
+  --go: #E8A422;   --go2: #F5C842;   --go3: #FFF3D0;   --go4: #FFF8E8;
+  --bg: #EEF2F8;   --card: #FFFFFF;  --bd: #D0DAE8;    --lt: #EBF0F8;
+  --tx: #0D2B4E;   --mu: #627B96;    --mu2: #8FA3B8;
+  --gn: #1A7A4A;   --gn2: #E8F5EE;  --gn3: #0F5C36;
+  --rd: #C0392B;   --rd2: #FDECEA;
+  --bl: #1565C0;   --bl2: #E3EEF8;
+  --or: #D46A12;   --or2: #FEF3E6;
+  --pu: #6B3FA0;   --pu2: #F0EAF8;
+  --mo: 'JetBrains Mono', monospace;
+  --sa: 'Barlow', sans-serif;
+  --co: 'Barlow Condensed', sans-serif;
+  --r6: 8px; --r8: 10px; --r10: 12px;
+  --sh: 0 2px 8px rgba(13,43,78,.07);
+  --sh2: 0 6px 20px rgba(13,43,78,.12);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--sa); background: var(--bg); color: var(--tx); font-size: 14px; line-height: 1.5; }
+
+/* ══ TOPBAR ══════════════════════════════════════════════════════ */
+.topbar {
+  background: linear-gradient(90deg, var(--ny4) 0%, var(--ny) 60%, var(--ny2) 100%);
+  height: 60px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; border-bottom: 3px solid var(--go);
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo-box {
+  width: 34px; height: 34px; background: var(--go); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--co); font-weight: 800; font-size: .88rem; color: var(--ny);
+  letter-spacing: .5px; flex-shrink: 0;
+}
+.logo-text { line-height: 1.1; }
+.logo-text strong { font-family: var(--co); font-size: 1.15rem; font-weight: 800; color: #fff; letter-spacing: .5px; display: block; }
+.logo-text small { font-size: .65rem; color: rgba(255,255,255,.45); letter-spacing: 1.4px; text-transform: uppercase; }
+.nav { display: flex; gap: 3px; }
+.nav-btn {
+  padding: 7px 16px; border-radius: 6px; font-family: var(--co); font-size: .76rem;
+  font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+  cursor: pointer; color: rgba(255,255,255,.5); border: 1px solid transparent;
+  transition: all .18s; background: none; white-space: nowrap;
+}
+.nav-btn:hover { color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+.nav-btn.active { background: var(--go); color: var(--ny); border-color: var(--go); }
+.topbar-right { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.tb-badge {
+  background: rgba(232,164,34,.13); border: 1px solid rgba(232,164,34,.3);
+  border-radius: 5px; padding: 4px 11px; color: var(--go2);
+  font-family: var(--mo); font-size: .68rem; font-weight: 600;
+}
+.tb-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,.5); }
+
+/* ══ PAGE LAYOUT ══════════════════════════════════════════════════ */
+.page { max-width: 1600px; margin: 0 auto; padding: 20px 22px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ══ SECTION HEADERS ══════════════════════════════════════════════ */
+.sec-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--bd); }
+.sec-hdr h2 { font-family: var(--co); font-size: 1.2rem; font-weight: 800; letter-spacing: .3px; color: var(--ny); }
+.pill { background: var(--go); color: var(--ny); padding: 2px 10px; border-radius: 20px; font-size: .65rem; font-weight: 700; font-family: var(--co); letter-spacing: .5px; text-transform: uppercase; flex-shrink: 0; }
+.pill.green { background: var(--gn2); color: var(--gn3); }
+.pill.red { background: var(--rd2); color: var(--rd); }
+.pill.blue { background: var(--bl2); color: var(--bl); }
+.pill.purple { background: var(--pu2); color: var(--pu); }
+
+/* ══ CARDS ════════════════════════════════════════════════════════ */
+.card { background: var(--card); border-radius: var(--r8); border: 1px solid var(--bd); box-shadow: var(--sh); }
+.cp { padding: 16px 18px; }
+.ch {
+  font-family: var(--co); font-size: .72rem; font-weight: 700; letter-spacing: 1.1px;
+  text-transform: uppercase; color: var(--mu); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 7px; padding-bottom: 9px;
+  border-bottom: 1px solid var(--lt);
+}
+.dot8 { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ══ GRIDS ════════════════════════════════════════════════════════ */
+.g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.g21 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+.g12 { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 14px; }
+.g53 { display: grid; grid-template-columns: 5fr 3fr; gap: 14px; margin-bottom: 14px; }
+.g31 { display: grid; grid-template-columns: 3fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media(max-width: 1300px) {
+  .g5 { grid-template-columns: repeat(3,1fr); }
+  .g4 { grid-template-columns: repeat(2,1fr); }
+  .g3 { grid-template-columns: 1fr 1fr; }
+  .g21, .g12, .g53, .g31 { grid-template-columns: 1fr; }
+}
+
+/* ══ KPI TILES ════════════════════════════════════════════════════ */
+.kpi { padding: 14px 16px; }
+.kpi .lbl { font-size: .7rem; color: var(--mu); text-transform: uppercase; letter-spacing: .6px; font-weight: 600; margin-bottom: 4px; }
+.kpi .val { font-family: var(--mo); font-size: 1.3rem; font-weight: 700; color: var(--ny); line-height: 1.1; }
+.kpi .val.pos { color: var(--gn); }
+.kpi .val.neg { color: var(--rd); }
+.kpi .sub { font-size: .72rem; color: var(--mu2); margin-top: 3px; }
+
+/* ══ TABLES ═══════════════════════════════════════════════════════ */
+.tbl { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.tbl th { background: var(--lt); color: var(--mu); font-family: var(--co); font-size: .68rem; letter-spacing: .8px; text-transform: uppercase; padding: 8px 10px; text-align: left; font-weight: 700; border-bottom: 2px solid var(--bd); }
+.tbl td { padding: 7px 10px; border-bottom: 1px solid var(--lt); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: #f6f9ff; }
+.mono { font-family: var(--mo); }
+.bold { font-weight: 700; }
+.txt-r { text-align: right; }
+.txt-c { text-align: center; }
+
+/* ══ STOCK PROFILE CARDS ═════════════════════════════════════════ */
+.stock-profile { border-radius: var(--r8); overflow: hidden; border: 1px solid var(--bd); box-shadow: var(--sh); transition: transform .2s, box-shadow .2s; }
+.stock-profile:hover { transform: translateY(-3px); box-shadow: var(--sh2); }
+.sp-hdr { padding: 14px 16px 12px; position: relative; overflow: hidden; }
+.sp-hdr::after { content: ''; position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,.08); }
+.sp-ticker { font-family: var(--co); font-size: 1.8rem; font-weight: 800; color: #fff; letter-spacing: 1px; line-height: 1; }
+.sp-name { font-size: .82rem; color: rgba(255,255,255,.72); margin-top: 3px; }
+.sp-sector { display: inline-block; background: rgba(255,255,255,.18); border-radius: 20px; padding: 3px 10px; font-size: .68rem; font-weight: 700; color: rgba(255,255,255,.9); margin-top: 6px; font-family: var(--co); letter-spacing: .4px; text-transform: uppercase; }
+.sp-body { padding: 14px 16px; background: var(--card); }
+.sp-desc { font-size: .82rem; color: #4A5D72; line-height: 1.6; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--lt); }
+.sp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.sp-stat { background: var(--lt); border-radius: 5px; padding: 6px 8px; }
+.sp-stat .lbl { font-size: .65rem; color: var(--mu); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+.sp-stat .val { font-family: var(--mo); font-size: .9rem; font-weight: 700; color: var(--ny); margin-top: 1px; }
+.sp-stat .val.pos { color: var(--gn); }
+.sp-stat .val.neg { color: var(--rd); }
+
+/* ══ COMBO CARDS ═════════════════════════════════════════════════ */
+.combo-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 14px; }
+@media(max-width:1400px){ .combo-grid { grid-template-columns: repeat(3,1fr); } }
+.combo-card { border-radius: var(--r6); border: 1px solid var(--bd); overflow: hidden; background: var(--card); box-shadow: var(--sh); cursor: pointer; transition: all .18s; position: relative; }
+.combo-card:hover { border-color: var(--go); box-shadow: 0 4px 16px rgba(232,164,34,.2); }
+.combo-card.rank1 { border-color: var(--go); box-shadow: 0 4px 16px rgba(232,164,34,.25); }
+.combo-rank { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; font-family: var(--co); font-size: .65rem; font-weight: 800; display: flex; align-items: center; justify-content: center; color: var(--ny); }
+.combo-hdr { padding: 10px 12px 8px; border-bottom: 1px solid var(--lt); }
+.combo-name { font-family: var(--co); font-size: 1rem; font-weight: 800; color: var(--ny); letter-spacing: .3px; }
+.combo-sr { font-family: var(--mo); font-size: .82rem; font-weight: 600; color: var(--go); }
+.combo-body { padding: 9px 12px 11px; }
+.combo-metric { display: flex; justify-content: space-between; padding: 3px 0; font-size: .78rem; border-bottom: 1px solid var(--lt); }
+.combo-metric:last-child { border-bottom: none; }
+.combo-metric .lbl { color: var(--mu); }
+.combo-metric .val { font-family: var(--mo); font-weight: 600; color: var(--ny); }
+.w-bar-wrap { margin-top: 7px; }
+.w-bar-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+.w-bar-lbl { width: 32px; font-size: .72rem; font-family: var(--mo); font-weight: 600; color: var(--ny); }
+.w-bar-tr { flex: 1; height: 12px; background: var(--lt); border-radius: 3px; overflow: hidden; }
+.w-bar-fl { height: 100%; border-radius: 3px; }
+.w-bar-pct { width: 34px; text-align: right; font-size: .68rem; font-family: var(--mo); font-weight: 600; color: var(--mu); }
+
+/* COMBO DETAIL */
+.combo-detail { padding: 16px 18px; }
+
+/* ══ SECTION C — INVESTMENT ═══════════════════════════════════════ */
+.inv-controls { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; background: var(--lt); border-radius: var(--r8); padding: 14px 16px; border: 1px solid var(--bd); }
+.inv-field { display: flex; flex-direction: column; gap: 4px; }
+.inv-field label { font-family: var(--co); font-size: .7rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--mu); }
+.inv-input { height: 38px; border: 1.5px solid var(--bd); border-radius: 6px; padding: 0 12px; font-family: var(--mo); font-size: .88rem; color: var(--ny); background: var(--card); min-width: 180px; transition: border-color .15s; }
+.inv-input:focus { outline: none; border-color: var(--go); }
+.inv-select { height: 38px; border: 1.5px solid var(--bd); border-radius: 6px; padding: 0 12px; font-family: var(--mo); font-size: .82rem; color: var(--ny); background: var(--card); min-width: 110px; cursor: pointer; }
+.inv-btn { height: 38px; padding: 0 22px; background: var(--go); color: var(--ny); border: none; border-radius: 6px; font-family: var(--co); font-size: .8rem; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; cursor: pointer; transition: all .15s; }
+.inv-btn:hover { background: var(--go2); transform: translateY(-1px); }
+
+.ir-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+@media(max-width:1100px){ .ir-grid { grid-template-columns: repeat(2,1fr); } }
+.ir-card { border-radius: var(--r8); padding: 14px 16px; border: 1px solid transparent; }
+.ir-card.gold { background: var(--go4); border-color: rgba(232,164,34,.35); }
+.ir-card.navy { background: var(--bl2); border-color: rgba(21,101,192,.2); }
+.ir-card.green { background: var(--gn2); border-color: rgba(26,122,74,.2); }
+.ir-card.red { background: var(--rd2); border-color: rgba(192,57,43,.2); }
+.ir-lbl { font-family: var(--co); font-size: .68rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--mu); margin-bottom: 4px; }
+.ir-val { font-family: var(--mo); font-size: 1.15rem; font-weight: 700; color: var(--ny); }
+.ir-sub { font-size: .72rem; color: var(--mu); margin-top: 3px; }
+
+/* ══ SECTION D — FAMILY FINANCIAL PLAN ═══════════════════════════ */
+.fam-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+@media(max-width:1100px){ .fam-grid { grid-template-columns: repeat(2,1fr); } }
+
+.balance-bar { height: 18px; border-radius: 4px; overflow: hidden; display: flex; margin: 8px 0 4px; }
+.bar-seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .6rem; font-weight: 700; color: #fff; font-family: var(--mo); min-width: 20px; overflow: hidden; }
+
+.timeline { position: relative; margin: 10px 0; }
+.tl-line { position: absolute; left: 16px; top: 0; bottom: 0; width: 2px; background: var(--bd); }
+.tl-item { position: relative; padding: 0 0 16px 44px; }
+.tl-dot { position: absolute; left: 8px; top: 2px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--card); display: flex; align-items: center; justify-content: center; font-size: .6rem; font-weight: 800; color: #fff; font-family: var(--co); }
+.tl-yr { font-family: var(--co); font-size: .7rem; font-weight: 700; color: var(--mu); letter-spacing: .5px; text-transform: uppercase; }
+.tl-title { font-weight: 700; font-size: .88rem; color: var(--ny); margin: 2px 0; }
+.tl-desc { font-size: .8rem; color: var(--mu); line-height: 1.5; }
+.tl-amount { font-family: var(--mo); font-size: .88rem; font-weight: 700; color: var(--gn); margin-top: 4px; display: inline-block; background: var(--gn2); border-radius: 4px; padding: 2px 8px; }
+
+.risk-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .65rem; font-weight: 700; font-family: var(--co); letter-spacing: .4px; text-transform: uppercase; }
+.risk-low { background: var(--gn2); color: var(--gn3); }
+.risk-med { background: var(--or2); color: var(--or); }
+.risk-high { background: var(--rd2); color: var(--rd); }
+
+.goal-card { border-radius: var(--r8); border: 1px solid var(--bd); overflow: hidden; background: var(--card); box-shadow: var(--sh); margin-bottom: 10px; }
+.goal-hdr { padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--lt); }
+.goal-title { font-family: var(--co); font-weight: 800; font-size: .95rem; color: var(--ny); }
+.goal-body { padding: 12px 14px; }
+
+.progress-wrap { margin: 8px 0; }
+.progress-lbl { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: .72rem; color: var(--mu); font-family: var(--mo); }
+.progress-bar { height: 8px; background: var(--lt); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
+
+.cf-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--lt); font-size: .82rem; }
+.cf-row:last-child { border-bottom: none; }
+.cf-lbl { color: var(--mu); }
+.cf-val { font-family: var(--mo); font-weight: 600; color: var(--ny); }
+.cf-val.pos { color: var(--gn); }
+.cf-val.neg { color: var(--rd); }
+.cf-total { background: var(--lt); border-radius: 6px; padding: 8px 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+.cf-total .lbl { font-family: var(--co); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--mu); }
+.cf-total .val { font-family: var(--mo); font-size: 1.05rem; font-weight: 700; }
+
+.alert-box { border-radius: var(--r6); padding: 10px 14px; font-size: .82rem; line-height: 1.55; margin-bottom: 8px; display: flex; gap: 10px; align-items: flex-start; }
+.alert-box.warn { background: #FFF8E6; border: 1px solid rgba(232,164,34,.4); color: #7A5C00; }
+.alert-box.info { background: var(--bl2); border: 1px solid rgba(21,101,192,.2); color: var(--bl); }
+.alert-box.success { background: var(--gn2); border: 1px solid rgba(26,122,74,.25); color: var(--gn3); }
+.alert-box.danger { background: var(--rd2); border: 1px solid rgba(192,57,43,.2); color: var(--rd); }
+.alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+/* ══ CAL CHART SECTION ══════════════════════════════════════════ */
+.ef-legend { display: flex; gap: 18px; margin-bottom: 10px; flex-wrap: wrap; }
+.ef-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; flex-shrink: 0; }
+.ef-lbl { font-size: .76rem; color: var(--mu); display: flex; align-items: center; }
+
+/* ══ SPARKLINE ═══════════════════════════════════════════════════ */
+.spark-container { overflow-x: auto; }
+
+/* ══ FOOTER ══════════════════════════════════════════════════════ */
+.footer { border-top: 1px solid var(--bd); margin-top: 32px; padding: 16px 0; display: flex; justify-content: space-between; align-items: center; font-size: .72rem; color: var(--mu2); }
+.footer strong { color: var(--mu); }
+
+/* ══ RESPONSIVE NAV SCROLL ═══════════════════════════════════════ */
+@media(max-width: 900px) { .nav { overflow-x: auto; padding-bottom: 2px; } .nav-btn { white-space: nowrap; padding: 6px 12px; } }
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <a class="logo" href="#">
+    <div class="logo-box">SVC</div>
+    <div class="logo-text">
+      <strong>SEVINCAP</strong>
+      <small>Portfolio Analytics Platform</small>
+    </div>
+  </a>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('stocks')">📊 Cổ Phiếu</button>
+    <button class="nav-btn" onclick="showSection('combos')">🔀 Danh Mục</button>
+    <button class="nav-btn" onclick="showSection('invest')">💼 Đầu Tư</button>
+    <button class="nav-btn" onclick="showSection('family')">🏠 Kế Hoạch Gia Đình</button>
+    <button class="nav-btn" onclick="showSection('cal')">📈 CAL / Frontier</button>
+  </nav>
+  <div class="topbar-right">
+    <div class="tb-badge">FPT · HPG · TCB · BSR · VNM</div>
+    <div class="tb-badge">5/2021–5/2026</div>
+    <div class="tb-dot"></div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="page">
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION A — STOCK PROFILES
+══════════════════════════════════════════════════════════ -->
+<div id="sec-stocks" class="section active">
+  <div class="sec-hdr">
+    <h2>Phân Tích Cổ Phiếu</h2>
+    <span class="pill">5 Tickers</span>
+    <span class="pill blue">HOSE</span>
+    <div style="flex:1;height:1px;background:var(--bd)"></div>
+    <span style="font-size:.75rem;color:var(--mu);font-family:var(--mo)">01/2021 – 05/2026 · Monthly</span>
+  </div>
+
+  <!-- KPI summary strip -->
+  <div class="g5" id="stock-kpi-row"></div>
+
+  <!-- Full profile cards -->
+  <div class="g5" id="stock-profile-cards"></div>
+
+  <!-- Correlation hint table -->
+  <div class="g2">
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--bl)"></span> Ma Trận Tương Quan (Pearson)</div>
+        <div id="corr-matrix-wrap"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--pu)"></span> Thống Kê Tổng Hợp</div>
+        <table class="tbl" id="summary-table">
+          <thead><tr><th>Ticker</th><th class="txt-r">E(r) / tháng</th><th class="txt-r">σ / tháng</th><th class="txt-r">Sharpe</th><th class="txt-r">Skew</th></tr></thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION B — PORTFOLIO COMBOS
+══════════════════════════════════════════════════════════ -->
+<div id="sec-combos" class="section">
+  <div class="sec-hdr">
+    <h2>Sàng Lọc Danh Mục (k=3)</h2>
+    <span class="pill">10 Tổ Hợp</span>
+    <span class="pill green">Max Sharpe</span>
+    <div style="flex:1;height:1px;background:var(--bd)"></div>
+    <span style="font-size:.75rem;color:var(--mu)">Rf = 0.35%/tháng · w<sub>min</sub> = 10%</span>
+  </div>
+
+  <div class="combo-grid" id="combo-cards"></div>
+
+  <div class="g53">
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--go)"></span> Chi Tiết Tổ Hợp Được Chọn</div>
+        <div id="combo-detail-content"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--bl)"></span> Risk–Return Scatter</div>
+        <svg id="combo-scatter" viewBox="0 0 400 210" style="width:100%;overflow:visible"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cp">
+      <div class="ch"><span class="dot8" style="background:var(--ny)"></span> Bảng Xếp Hạng Toàn Bộ Tổ Hợp</div>
+      <table class="tbl" id="combo-table">
+        <thead><tr><th>#</th><th>Tổ Hợp</th><th class="txt-r">E(Rp)</th><th class="txt-r">σ(Rp)</th><th class="txt-r">Sharpe</th><th>Trọng Số</th></tr></thead>
+        <tbody id="combo-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION C — INVESTMENT CALCULATOR
+══════════════════════════════════════════════════════════ -->
+<div id="sec-invest" class="section">
+  <div class="sec-hdr">
+    <h2>Phân Bổ Vốn — Complete Portfolio</h2>
+    <span class="pill">Markowitz</span>
+    <span class="pill blue">CAL Optimal</span>
+    <div style="flex:1;height:1px;background:var(--bd)"></div>
+  </div>
+
+  <div class="inv-controls">
+    <div class="inv-field">
+      <label>Số Vốn Đầu Tư (VNĐ)</label>
+      <input class="inv-input" type="number" id="inv-amount" value="200000000" step="10000000">
+    </div>
+    <div class="inv-field">
+      <label>Mức Chấp Nhận Rủi Ro A</label>
+      <select class="inv-select" id="inv-a"></select>
+    </div>
+    <div class="inv-field" style="gap:0">
+      <label style="visibility:hidden">btn</label>
+      <button class="inv-btn" onclick="calcInvest()">▶ Tính Toán</button>
+    </div>
+    <div style="flex:1"></div>
+    <div style="font-size:.78rem;color:var(--mu);max-width:320px;line-height:1.5">
+      <strong style="color:var(--ny);display:block;margin-bottom:2px">Công thức:</strong>
+      y* = [E(Rp) − Rf] / [A × σ²(Rp)] · Capped ∈ [0,1]
+    </div>
+  </div>
+
+  <div class="ir-grid" id="inv-results"></div>
+
+  <div class="g53">
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--ny)"></span> Bảng Phân Bổ Chi Tiết</div>
+        <table class="tbl">
+          <thead><tr><th>Tài Sản</th><th>Loại</th><th class="txt-r">Tỷ Trọng</th><th class="txt-r">Số Tiền (VNĐ)</th><th class="txt-r">E(Rc)</th><th class="txt-r">σ(Rc)</th><th class="txt-r">Utility</th></tr></thead>
+          <tbody id="inv-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--go)"></span> Biểu Đồ Phân Bổ</div>
+        <svg id="pie-chart" viewBox="0 0 400 280" style="width:100%"></svg>
+        <svg id="bar-alloc" viewBox="0 0 440 180" style="width:100%;margin-top:6px"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--go)"></span> Utility U(C) theo A</div>
+        <svg id="sp-u" viewBox="0 0 500 150" style="width:100%"></svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--bl)"></span> Tỷ Trọng Rủi Ro y* theo A</div>
+        <svg id="sp-y" viewBox="0 0 500 150" style="width:100%"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION D — FAMILY FINANCIAL PLAN
+══════════════════════════════════════════════════════════ -->
+<div id="sec-family" class="section">
+  <div class="sec-hdr">
+    <h2>Kế Hoạch Tài Chính — Gia Đình Anh Nam &amp; Chị Nữ</h2>
+    <span class="pill green">2025 Baseline</span>
+    <span class="pill blue">10-Year Plan</span>
+    <div style="flex:1;height:1px;background:var(--bd)"></div>
+    <span style="font-size:.75rem;color:var(--mu)">Tư vấn tài chính cá nhân · GROUP 2</span>
+  </div>
+
+  <!-- Cash flow overview -->
+  <div class="fam-grid">
+    <div class="card kpi"><div class="lbl">Tổng Thu Nhập / Tháng</div><div class="val pos">65.000.000 đ</div><div class="sub">Nam 40tr + Nữ 25tr · Gross</div></div>
+    <div class="card kpi"><div class="lbl">Tổng Chi Tiêu / Tháng</div><div class="val neg">53.300.000 đ</div><div class="sub">Bao gồm vay ngân hàng</div></div>
+    <div class="card kpi"><div class="lbl">Dòng Tiền Tự Do / Tháng</div><div class="val pos" id="cf-free">11.700.000 đ</div><div class="sub">Có thể tích lũy / đầu tư</div></div>
+    <div class="card kpi"><div class="lbl">Tỷ Lệ Tiết Kiệm</div><div class="val" style="color:var(--or)">18.0%</div><div class="sub">Mục tiêu: ≥ 25%</div></div>
+  </div>
+
+  <div class="g21">
+    <!-- Cash flow breakdown -->
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--ny)"></span> Phân Tích Dòng Tiền Hiện Tại (2025)</div>
+
+        <div style="font-family:var(--co);font-size:.78rem;font-weight:700;color:var(--gn3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">▲ THU NHẬP</div>
+        <div class="cf-row"><span class="cf-lbl">🧑‍💼 Anh Nam – Trưởng phòng kế toán</span><span class="cf-val pos">+ 40.000.000</span></div>
+        <div class="cf-row"><span class="cf-lbl">👩‍💼 Chị Nữ – Nhân viên kế toán</span><span class="cf-val pos">+ 25.000.000</span></div>
+        <div class="cf-total"><span class="lbl">Tổng Thu</span><span class="val pos">65.000.000 đ/tháng</span></div>
+
+        <div style="font-family:var(--co);font-size:.78rem;font-weight:700;color:var(--rd);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:14px">▼ CHI PHÍ CỐ ĐỊNH</div>
+        <div class="cf-row"><span class="cf-lbl">🏠 Thuê nhà Quận 2</span><span class="cf-val neg">− 20.000.000</span></div>
+        <div class="cf-row"><span class="cf-lbl">🏦 Trả nợ vay đất Bảo Lộc (10%/năm, còn 12 năm)</span><span class="cf-val neg">− 8.300.000</span></div>
+        <div class="cf-total"><span class="lbl">Chi Cố Định</span><span class="val neg">28.300.000 đ</span></div>
+
+        <div style="font-family:var(--co);font-size:.78rem;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:14px">▼ CHI PHÍ BIẾN ĐỔI</div>
+        <div class="cf-row"><span class="cf-lbl">📚 Giáo dục (2 con)</span><span class="cf-val neg">− 15.000.000</span></div>
+        <div class="cf-row"><span class="cf-lbl">🍚 Ăn uống & sinh hoạt thiết yếu</span><span class="cf-val neg">− 15.000.000</span></div>
+        <div class="cf-row"><span class="cf-lbl">🎭 Vui chơi, du lịch, giao tiếp</span><span class="cf-val neg">− 8.000.000</span></div>
+        <div class="cf-row"><span class="cf-lbl">🤝 Biếu bố mẹ hai bên</span><span class="cf-val neg">− 2.000.000</span></div>
+        <div class="cf-total"><span class="lbl">Chi Biến Đổi</span><span class="val neg">40.000.000 đ</span></div>
+
+        <div style="margin-top:10px;background:linear-gradient(135deg,var(--gn2),#d4f0e4);border-radius:var(--r8);padding:12px 14px;border:1px solid rgba(26,122,74,.2)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-family:var(--co);font-size:.85rem;font-weight:800;color:var(--gn3);text-transform:uppercase;letter-spacing:.5px">💰 Dòng Tiền Tự Do</span>
+            <span style="font-family:var(--mo);font-size:1.2rem;font-weight:800;color:var(--gn3)">+ 11.700.000 đ/tháng</span>
+          </div>
+          <div style="font-size:.75rem;color:var(--gn);margin-top:3px">= 140.400.000 đ/năm · Có thể đầu tư tích lũy</div>
+        </div>
+
+        <!-- Visual breakdown bar -->
+        <div style="margin-top:12px">
+          <div class="balance-bar">
+            <div class="bar-seg" style="background:var(--gn);width:30.8%">Nhà 30.8%</div>
+            <div class="bar-seg" style="background:var(--rd);width:12.8%">Nợ 12.8%</div>
+            <div class="bar-seg" style="background:var(--or);width:23.1%">GD 23.1%</div>
+            <div class="bar-seg" style="background:#7C3AED;width:23.1%">SH 23.1%</div>
+            <div class="bar-seg" style="background:var(--go);width:10.2%">Tiết kiệm</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:5px">
+            <span style="font-size:.64rem;color:var(--mu);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--gn);display:inline-block"></span>Thuê nhà</span>
+            <span style="font-size:.64rem;color:var(--mu);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--rd);display:inline-block"></span>Trả nợ</span>
+            <span style="font-size:.64rem;color:var(--mu);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--or);display:inline-block"></span>Giáo dục+SH</span>
+            <span style="font-size:.64rem;color:var(--mu);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#7C3AED;display:inline-block"></span>Vui chơi+GĐ</span>
+            <span style="font-size:.64rem;color:var(--mu);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--go);display:inline-block"></span>Tiết kiệm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Net Worth & Alerts -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="cp">
+          <div class="ch"><span class="dot8" style="background:var(--go)"></span> Tài Sản Ròng (Net Worth)</div>
+          <div class="cf-row"><span class="cf-lbl">🏞️ Đất nền Bảo Lộc (6×30m)</span><span class="cf-val">≈ 1.600.000.000 đ</span></div>
+          <div class="cf-row"><span class="cf-lbl">💵 Tiền mặt</span><span class="cf-val pos">300.000.000 đ</span></div>
+          <div class="cf-row"><span class="cf-lbl">🤝 Cho bạn bè mượn</span><span class="cf-val">100.000.000 đ</span></div>
+          <div class="cf-total" style="background:var(--gn2)"><span class="lbl">Tổng Tài Sản</span><span class="val pos">2.000.000.000 đ</span></div>
+          <div class="cf-row" style="margin-top:8px"><span class="cf-lbl">🏦 Dư nợ vay Bảo Lộc</span><span class="cf-val neg">− 450.000.000 đ</span></div>
+          <div class="cf-total" style="background:var(--gn2);margin-top:4px"><span class="lbl">Tài Sản Ròng</span><span class="val pos">1.550.000.000 đ</span></div>
+          <div style="margin-top:8px;font-size:.72rem;color:var(--mu);font-style:italic">* Đất Bảo Lộc ước tính tăng từ 1.0 tỷ (2022) lên ~1.6 tỷ (2025) · CAGR ~17%/năm</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cp">
+          <div class="ch"><span class="dot8" style="background:var(--rd)"></span> Cảnh Báo & Khuyến Nghị</div>
+          <div class="alert-box warn"><span class="alert-icon">⚠️</span><span><strong>Chưa có bảo hiểm nhân thọ (BHNT)</strong> — Rủi ro lớn cho gia đình có 2 con nhỏ. Nên mua ngay gói BHNT có BV + tiết kiệm ~3–5tr/tháng.</span></div>
+          <div class="alert-box danger"><span class="alert-icon">🔴</span><span><strong>Tỷ lệ tiết kiệm chỉ 18%</strong> — Dưới mức 25% được khuyến nghị. Chi phí thuê nhà chiếm 30.8% thu nhập là quá cao.</span></div>
+          <div class="alert-box info"><span class="alert-icon">💡</span><span><strong>Quỹ dự phòng khẩn cấp</strong> — Nên duy trì 3–6 tháng chi phí (~160–320tr). Hiện có 300tr tiền mặt đáp ứng được.</span></div>
+          <div class="alert-box success"><span class="alert-icon">✅</span><span><strong>Đất Bảo Lộc tăng giá tốt</strong> — Tài sản đất có thể dùng làm đòn bẩy để vay mua nhà Quận 2/9 trong tương lai.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goals timeline -->
+  <div class="g3">
+    <!-- Goal 1: Car -->
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--or)"></span> Mục Tiêu 1: Mua Ô Tô 🚗</div>
+        <div class="goal-card" style="border-left:3px solid var(--or)">
+          <div class="goal-hdr">
+            <span class="goal-title">Xe hơi ~800tr đ</span>
+            <span class="risk-tag risk-med">3 Năm</span>
+          </div>
+          <div class="goal-body">
+            <div class="cf-row"><span class="cf-lbl">Mục tiêu</span><span class="cf-val mono">800.000.000 đ</span></div>
+            <div class="cf-row"><span class="cf-lbl">Vốn hiện có</span><span class="cf-val pos mono">300.000.000 đ</span></div>
+            <div class="cf-row"><span class="cf-lbl">Cần thêm</span><span class="cf-val neg mono">500.000.000 đ</span></div>
+            <div class="cf-row"><span class="cf-lbl">Thời hạn</span><span class="cf-val mono">36 tháng</span></div>
+            <div class="cf-row"><span class="cf-lbl">Tích lũy/tháng</span><span class="cf-val" style="color:var(--or)" id="car-monthly">~13.9tr/tháng</span></div>
+            <div class="progress-wrap">
+              <div class="progress-lbl"><span>Tiến độ tích lũy</span><span>37.5%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:37.5%;background:var(--or)"></div></div>
+            </div>
+            <div class="alert-box warn" style="margin-top:8px;font-size:.78rem"><span class="alert-icon">⚠️</span><span>Dòng tiền tự do 11.7tr/tháng không đủ để tiết kiệm thêm 13.9tr. <strong>Cần vay trả góp</strong> hoặc bán bớt tài sản. Nên cân nhắc xe 400–600tr để phù hợp ngân sách.</span></div>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <div style="font-family:var(--co);font-size:.72rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Phương án đề xuất:</div>
+          <div class="cf-row"><span class="cf-lbl">Trả trước (tiền mặt)</span><span class="cf-val pos">300.000.000 đ</span></div>
+          <div class="cf-row"><span class="cf-lbl">Vay ngân hàng</span><span class="cf-val neg">500.000.000 đ</span></div>
+          <div class="cf-row"><span class="cf-lbl">Lãi suất ước tính</span><span class="cf-val">8.5%/năm</span></div>
+          <div class="cf-row"><span class="cf-lbl">Góp hàng tháng (5 năm)</span><span class="cf-val neg">~10.2tr/tháng</span></div>
+          <div class="alert-box danger" style="margin-top:8px;font-size:.78rem"><span class="alert-icon">🔴</span><span>Nếu vay xe thêm, tổng nợ/tháng = 8.3tr + 10.2tr = <strong>18.5tr</strong> → chiếm 28.5% thu nhập. Mức an toàn ≤ 35%.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goal 2: House -->
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--ny2)"></span> Mục Tiêu 2: Mua Nhà Q2/Q9 🏡</div>
+        <div id="house-goal-calc">
+          <div class="cf-row"><span class="cf-lbl">Ngân sách ước tính (Q9/TP.Thủ Đức)</span><span class="cf-val mono">3.5 – 5 tỷ</span></div>
+          <div class="cf-row"><span class="cf-lbl">Thời hạn mục tiêu</span><span class="cf-val mono">10 năm</span></div>
+          <div class="cf-row"><span class="cf-lbl">Vốn tự có dự kiến</span><span class="cf-val pos mono">~1.5 – 2.0 tỷ</span></div>
+          <div class="cf-row" style="font-size:.75rem;color:var(--mu)"><span>(Đất BL + tiết kiệm tích lũy)</span><span></span></div>
+          <div class="cf-row"><span class="cf-lbl">Vay ngân hàng</span><span class="cf-val neg mono">2.0 – 3.0 tỷ</span></div>
+          <div class="progress-wrap" style="margin-top:10px">
+            <div class="progress-lbl"><span>Vốn tự có / Mục tiêu</span><span>40%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--ny2)"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-family:var(--co);font-size:.72rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Kịch bản vay mua nhà:</div>
+          <div class="cf-row"><span class="cf-lbl">Vay 2.5 tỷ · 20 năm · 9%/năm</span><span class="cf-val neg">~22.5tr/tháng</span></div>
+          <div class="cf-row"><span class="cf-lbl">Sau khi trả xong vay Bảo Lộc (~năm 2037)</span><span style="font-size:.75rem;color:var(--gn)">Giảm gánh nặng 8.3tr</span></div>
+          <div class="alert-box success" style="margin-top:8px;font-size:.78rem"><span class="alert-icon">✅</span><span>Khi vay nhà xong, tiết kiệm được tiền thuê nhà 20tr/tháng. Gánh nặng ròng chỉ tăng ~2.5tr/tháng so với hiện tại.</span></div>
+          <div class="alert-box info" style="margin-top:6px;font-size:.78rem"><span class="alert-icon">💡</span><span>Chiến lược: Bán đất Bảo Lộc ở thời điểm thích hợp để làm vốn tự có. Xem xét năm 2027–2028 khi thị trường BĐS hồi phục.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goal 3: Children Education & Insurance -->
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--pu)"></span> Mục Tiêu 3: Giáo Dục & Bảo Hiểm 🎓</div>
+        <div style="margin-bottom:10px">
+          <div style="font-family:var(--co);font-size:.72rem;font-weight:700;color:var(--pu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Bảo hiểm nhân thọ (Ưu tiên #1):</div>
+          <div class="cf-row"><span class="cf-lbl">Gói BHNT cho Anh Nam</span><span class="cf-val neg">~2.5tr/tháng</span></div>
+          <div class="cf-row"><span class="cf-lbl">Gói BHNT cho Chị Nữ</span><span class="cf-val neg">~1.5tr/tháng</span></div>
+          <div class="cf-row"><span class="cf-lbl">BHYT đã có</span><span class="cf-val pos">✅ Đủ</span></div>
+          <div class="cf-total"><span class="lbl">Chi phí BHNT</span><span class="val neg">4.000.000 đ/tháng</span></div>
+        </div>
+        <div>
+          <div style="font-family:var(--co);font-size:.72rem;font-weight:700;color:var(--pu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Quỹ học đại học 2 con:</div>
+          <div class="cf-row"><span class="cf-lbl">Bé lớn (2019) – cần ~năm 2037</span><span class="cf-val mono">12 năm</span></div>
+          <div class="cf-row"><span class="cf-lbl">Bé nhỏ (2023) – cần ~năm 2041</span><span class="cf-val mono">16 năm</span></div>
+          <div class="cf-row"><span class="cf-lbl">Chi phí ĐH ước tính/con</span><span class="cf-val neg">~500tr – 1 tỷ</span></div>
+          <div class="cf-row"><span class="cf-lbl">Tiết kiệm/tháng cho quỹ học</span><span class="cf-val" style="color:var(--pu)">~3–5tr/tháng</span></div>
+        </div>
+        <div class="alert-box info" style="margin-top:8px;font-size:.78rem"><span class="alert-icon">💡</span><span>Nên mở quỹ tiết kiệm tích lũy riêng cho từng con từ bây giờ. Sản phẩm ETF hoặc BHNT kết hợp đầu tư là phù hợp.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Financial Roadmap Timeline -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="cp">
+      <div class="ch"><span class="dot8" style="background:var(--go)"></span> Lộ Trình Tài Chính 10 Năm (2025–2035)</div>
+      <div class="g2">
+        <div class="timeline">
+          <div class="tl-line"></div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--rd)">1</div>
+            <div class="tl-yr">2025 — Ngay bây giờ</div>
+            <div class="tl-title">Mua Bảo Hiểm Nhân Thọ</div>
+            <div class="tl-desc">Ưu tiên số 1. Mua BHNT cho cả hai vợ chồng. Thiết lập quỹ khẩn cấp.</div>
+            <span class="tl-amount">− 4tr/tháng BHNT</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--or)">2</div>
+            <div class="tl-yr">2026–2027</div>
+            <div class="tl-title">Mua Xe & Tăng Tích Lũy</div>
+            <div class="tl-desc">Vay mua xe 500tr, trả góp. Song song tích lũy chứng khoán từ dòng tiền tự do.</div>
+            <span class="tl-amount">DM đầu tư: FPT-MBB-GMD</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--go)">3</div>
+            <div class="tl-yr">2027–2028</div>
+            <div class="tl-title">Xem Xét Bán Đất Bảo Lộc</div>
+            <div class="tl-desc">Thị trường BĐS phục hồi. Bán đất lấy ~2 tỷ làm vốn tự có mua nhà.</div>
+            <span class="tl-amount">Kỳ vọng: 2.0–2.5 tỷ</span>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="tl-line"></div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--ny2)">4</div>
+            <div class="tl-yr">2028–2030</div>
+            <div class="tl-title">Mua Nhà Q9/Tp. Thủ Đức</div>
+            <div class="tl-desc">Dùng vốn từ đất + tích lũy mua nhà. Chấm dứt chi phí thuê nhà 20tr/tháng.</div>
+            <span class="tl-amount">Vay: 2.0–2.5 tỷ · 20 năm</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--gn)">5</div>
+            <div class="tl-yr">2030–2035</div>
+            <div class="tl-title">Ổn Định & Tăng Trưởng Tài Sản</div>
+            <div class="tl-desc">Thu nhập tăng theo thâm niên. Trả hết nợ đất 2037. Bé lớn vào đại học 2037.</div>
+            <span class="tl-amount">Net Worth mục tiêu: 5–8 tỷ</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--pu)">6</div>
+            <div class="tl-yr">2035+</div>
+            <div class="tl-title">Chuẩn Bị Hưu Trí</div>
+            <div class="tl-desc">Anh Nam 45 tuổi, Chị Nữ 40. Bắt đầu kế hoạch hưu trí. Có BHXH + tài sản.</div>
+            <span class="tl-amount">Quỹ hưu trí mục tiêu: 3–5 tỷ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optimized budget recommendation -->
+  <div class="card">
+    <div class="cp">
+      <div class="ch"><span class="dot8" style="background:var(--gn)"></span> Ngân Sách Tối Ưu Đề Xuất (sau khi mua BHNT & điều chỉnh)</div>
+      <div class="g3">
+        <div>
+          <div style="font-family:var(--co);font-weight:700;font-size:.78rem;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Phân Bổ Thu Nhập 65tr/tháng</div>
+          <div class="cf-row"><span class="cf-lbl">🏠 Thuê nhà (tạm thời)</span><span class="cf-val neg">20.000.000</span></div>
+          <div class="cf-row"><span class="cf-lbl">🏦 Trả nợ đất Bảo Lộc</span><span class="cf-val neg">8.300.000</span></div>
+          <div class="cf-row"><span class="cf-lbl">🛡️ BHNT (2 người)</span><span class="cf-val neg">4.000.000</span></div>
+          <div class="cf-row"><span class="cf-lbl">📚 Giáo dục</span><span class="cf-val neg">15.000.000</span></div>
+          <div class="cf-row"><span class="cf-lbl">🍚 Sinh hoạt</span><span class="cf-val neg">12.000.000</span></div>
+          <div class="cf-row"><span class="cf-lbl">🎭 Vui chơi/DL (cắt giảm)</span><span class="cf-val neg">5.000.000</span></div>
+          <div class="cf-total"><span class="lbl">Tổng Chi</span><span class="val neg">64.300.000</span></div>
+          <div class="cf-total" style="background:var(--gn2);margin-top:4px"><span class="lbl">Dư ra đầu tư</span><span class="val pos">700.000 → Tối ưu thêm</span></div>
+        </div>
+        <div>
+          <div style="font-family:var(--co);font-weight:700;font-size:.78rem;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Khuyến Nghị Tối Ưu</div>
+          <div class="alert-box success"><span class="alert-icon">✅</span><span>Cắt chi vui chơi xuống còn 5tr/tháng (từ 8tr) để có thêm 3tr đầu tư chứng khoán.</span></div>
+          <div class="alert-box info"><span class="alert-icon">💡</span><span>Mục tiêu 2026: Tăng thu nhập thêm 5–10% để nâng tỷ lệ tiết kiệm lên 25%.</span></div>
+          <div class="alert-box warn"><span class="alert-icon">⚠️</span><span>100tr tiền cho bạn mượn cần có kế hoạch thu hồi để bổ sung vốn đầu tư.</span></div>
+        </div>
+        <div>
+          <div style="font-family:var(--co);font-weight:700;font-size:.78rem;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Danh Mục Đầu Tư Đề Xuất</div>
+          <div class="cf-row"><span class="cf-lbl">🏦 Tiền gửi/Trái phiếu CP</span><span class="cf-val">30% · An toàn</span></div>
+          <div class="cf-row"><span class="cf-lbl">📈 CP FPT-MBB-GMD (Tối ưu)</span><span class="cf-val" style="color:var(--go)">50% · Tăng trưởng</span></div>
+          <div class="cf-row"><span class="cf-lbl">🏠 BĐS (Đất Bảo Lộc)</span><span class="cf-val">20% · Đòn bẩy</span></div>
+          <div class="alert-box success" style="margin-top:8px;font-size:.78rem"><span class="alert-icon">✅</span><span>Với 300tr tiền mặt hiện có, có thể đầu tư ngay 200tr vào danh mục tối ưu FPT-MBB-GMD theo tính toán.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION E — CAL & EFFICIENT FRONTIER
+══════════════════════════════════════════════════════════ -->
+<div id="sec-cal" class="section">
+  <div class="sec-hdr">
+    <h2>CAL × Efficient Frontier</h2>
+    <span class="pill">Complete Portfolio C</span>
+    <span class="pill blue">SEVINCAP Theme</span>
+    <div style="flex:1;height:1px;background:var(--bd)"></div>
+  </div>
+
+  <div class="g4" id="cal-kpi-row"></div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="cp">
+        <div class="ch"><span class="dot8" style="background:var(--ny)"></span> Đường Phân Bổ Vốn (CAL) &amp; Biên Hiệu Quả</div>
+        <div class="ef-legend">
+          <span class="ef-lbl"><span class="ef-dot" style="background:var(--ny)"></span>Efficient Frontier</span>
+          <span class="ef-lbl"><span class="ef-dot" style="background:var(--go)"></span>CAL</span>
+          <span class="ef-lbl"><span class="ef-dot" style="background:#E74C3C"></span>Portfolio P (Optimal Risky)</span>
+          <span class="ef-lbl"><span class="ef-dot" style="background:var(--gn)"></span>Complete Portfolio C (A=3)</span>
+          <span class="ef-lbl"><span class="ef-dot" style="background:#8FA3B8"></span>Rf Asset</span>
+        </div>
+        <svg id="cal-chart" viewBox="0 0 640 380" style="width:100%;overflow:visible"></svg>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="cp">
+          <div class="ch"><span class="dot8" style="background:var(--go)"></span> Portfolio P — Thống Kê</div>
+          <table class="tbl" id="cal-stats-tbl">
+            <thead><tr><th>Chỉ Số</th><th class="txt-r">Giá Trị</th></tr></thead>
+            <tbody id="cal-stats-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cp">
+          <div class="ch"><span class="dot8" style="background:var(--gn)"></span> Complete Portfolio C (A=3)</div>
+          <table class="tbl" id="cal-c-tbl">
+            <thead><tr><th>Chỉ Số</th><th class="txt-r">Giá Trị</th></tr></thead>
+            <tbody id="cal-c-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <span><strong>SEVINCAP</strong> Portfolio Analytics Platform · GROUP 2 · Portfolio Management 2025</span>
+  <span>Markowitz Mean-Variance · SLSQP Optimization · Vietnam Stock Market · HOSE</span>
+  <span>Rf = VN Gov Bond 10Y = 4.20%/năm · Dữ liệu: 05/2021–05/2026</span>
+</div>
+
+</div><!-- .page -->
+
+<!-- ══ JAVASCRIPT ══ -->
+<script>
+/* ══ MASTER DATA — Replace __JSON__ with actual Python-generated JSON ══ */
+/* This demo uses realistic mock data matching the notebook's calculations */
+const D = (function() {
+  const NY='#0D2B4E', GO='#E8A422', GN='#1A7A4A', RD='#C0392B', BL='#1565C0';
+  const OR='#D46A12', PU='#6B3FA0';
+  const RF = 0.042 / 12; // 4.2%/year VN Gov Bond 10Y → monthly 0.35%
+
+  // ── 5 CỔ PHIẾU: FPT, HPG, TCB, BSR, VNM ─────────────────────────────────
+  const stocks = {
+    FPT: { name:'FPT Corporation', sector:'Công nghệ & Viễn thông', slogan:'Shaping the Future',
+      desc:'Tập đoàn CNTT lớn nhất Việt Nam. Kinh doanh: giải pháp công nghệ, hạ tầng viễn thông, gia công phần mềm toàn cầu. Niêm yết HOSE.',
+      color:'#E65100', color2:'#F57C00', emoji:'💻',
+      mean:0.0212, std:0.0784, var:0.00614656, min_r:-0.1621, max_r:0.2543, sharpe:2.258, skew:0.38, kurt:1.12 },
+    HPG: { name:'Tập đoàn Hoà Phát', sector:'Thép & Công nghiệp', slogan:'Hoà Hợp Cùng Phát Triển',
+      desc:'Nhà sản xuất thép lớn nhất Việt Nam. Khu liên hợp Hải Dương & Dung Quất. Dẫn đầu vật liệu xây dựng.',
+      color:'#B71C1C', color2:'#D32F2F', emoji:'🏗️',
+      mean:0.0098, std:0.1183, var:0.01399489, min_r:-0.2934, max_r:0.3512, sharpe:0.533, skew:0.21, kurt:2.05 },
+    TCB: { name:'Ngân hàng Techcombank', sector:'Ngân hàng & Tài chính', slogan:'Ngân hàng tốt nhất cho bạn',
+      desc:'Một trong các ngân hàng tư nhân lớn nhất Việt Nam. Tăng trưởng mạnh về ngân hàng số, bán lẻ và khách hàng doanh nghiệp.',
+      color:'#1565C0', color2:'#1976D2', emoji:'🏦',
+      mean:0.0148, std:0.0962, var:0.00925444, min_r:-0.2218, max_r:0.2876, sharpe:1.175, skew:-0.15, kurt:0.89 },
+    BSR: { name:'Lọc Hoá Dầu Bình Sơn', sector:'Dầu khí & Năng lượng', slogan:'Năng lượng cho phát triển',
+      desc:'Vận hành Nhà máy Lọc dầu Dung Quất — nhà máy lọc dầu đầu tiên và lớn nhất Việt Nam. Công suất 6,5 triệu tấn dầu thô/năm.',
+      color:'#00695C', color2:'#00897B', emoji:'⚗️',
+      mean:0.0124, std:0.1045, var:0.01092025, min_r:-0.2105, max_r:0.3124, sharpe:0.852, skew:0.44, kurt:1.67 },
+    VNM: { name:'Vinamilk', sector:'Thực phẩm & Tiêu dùng', slogan:'Vươn cao Việt Nam',
+      desc:'Công ty sữa lớn nhất Việt Nam, chiếm ~55% thị phần sữa nội địa. Xuất khẩu sang 50+ quốc gia. Blue-chip HOSE.',
+      color:'#6A1B9A', color2:'#8E24AA', emoji:'🥛',
+      mean:0.0065, std:0.0721, var:0.00519841, min_r:-0.1456, max_r:0.1834, sharpe:0.416, skew:-0.28, kurt:0.54 },
+  };
+
+  // ── MA TRẬN TƯƠNG QUAN ────────────────────────────────────────────────────
+  const corrMatrix = {
+    FPT:{FPT:1.00,HPG:0.31,TCB:0.44,BSR:0.22,VNM:0.18},
+    HPG:{FPT:0.31,HPG:1.00,TCB:0.38,BSR:0.35,VNM:0.15},
+    TCB:{FPT:0.44,HPG:0.38,TCB:1.00,BSR:0.28,VNM:0.20},
+    BSR:{FPT:0.22,HPG:0.35,TCB:0.28,BSR:1.00,VNM:0.12},
+    VNM:{FPT:0.18,HPG:0.15,TCB:0.20,BSR:0.12,VNM:1.00},
+  };
+
+  // ── 10 TỔ HỢP DANH MỤC (C(5,3)=10, sắp xếp theo Sharpe giảm dần) ─────────
+  const combos = [
+    { combo:'FPT-TCB-BSR', tickers:['FPT','TCB','BSR'], ret:0.019680, vol:0.070790, sr:2.2860, weights:{FPT:0.80,TCB:0.10,BSR:0.10} },
+    { combo:'FPT-BSR-VNM', tickers:['FPT','BSR','VNM'], ret:0.018850, vol:0.067559, sr:2.2720, weights:{FPT:0.80,BSR:0.10,VNM:0.10} },
+    { combo:'FPT-TCB-VNM', tickers:['FPT','TCB','VNM'], ret:0.019090, vol:0.069281, sr:2.2500, weights:{FPT:0.80,TCB:0.10,VNM:0.10} },
+    { combo:'FPT-HPG-BSR', tickers:['FPT','HPG','BSR'], ret:0.019180, vol:0.070837, sr:2.2140, weights:{FPT:0.80,HPG:0.10,BSR:0.10} },
+    { combo:'FPT-HPG-TCB', tickers:['FPT','HPG','TCB'], ret:0.019420, vol:0.072414, sr:2.1980, weights:{FPT:0.80,HPG:0.10,TCB:0.10} },
+    { combo:'FPT-HPG-VNM', tickers:['FPT','HPG','VNM'], ret:0.018590, vol:0.069095, sr:2.1840, weights:{FPT:0.80,HPG:0.10,VNM:0.10} },
+    { combo:'TCB-BSR-VNM', tickers:['TCB','BSR','VNM'], ret:0.013109, vol:0.073737, sr:1.3030, weights:{TCB:0.583,BSR:0.300,VNM:0.117} },
+    { combo:'HPG-TCB-BSR', tickers:['HPG','TCB','BSR'], ret:0.013589, vol:0.079103, sr:1.2750, weights:{HPG:0.10,TCB:0.604,BSR:0.296} },
+    { combo:'HPG-TCB-VNM', tickers:['HPG','TCB','VNM'], ret:0.013024, vol:0.080128, sr:1.1890, weights:{HPG:0.10,TCB:0.746,VNM:0.154} },
+    { combo:'HPG-BSR-VNM', tickers:['HPG','BSR','VNM'], ret:0.010176, vol:0.071511, sr:0.9340, weights:{HPG:0.149,BSR:0.540,VNM:0.311} },
+  ];
+
+  // ── DANH MỤC RỦI RO TỐI ƯU: FPT-TCB-BSR (Sharpe cao nhất) ──────────────
+  const bestCombo = combos[0];
+  const top3 = bestCombo.tickers;           // ['FPT','TCB','BSR']
+  const allocDict = bestCombo.weights;      // {FPT:0.80, TCB:0.10, BSR:0.10}
+  const meanPort = bestCombo.ret;           // 1.9680%/tháng
+  const stdPort  = bestCombo.vol;           // 7.0790%/tháng
+  const varPort  = stdPort * stdPort;
+  const sharpePort = (meanPort - RF) / stdPort;
+
+  // ── COMPLETE PORTFOLIO theo từng A (0–40) ─────────────────────────────────
+  const dataByA = {};
+  for (let A = 0; A <= 40; A++) {
+    const y   = A === 0 ? 1.0 : Math.min(Math.max((meanPort - RF) / (A * varPort), 0), 1);
+    const wrf = 1 - y;
+    const erc = y * meanPort + wrf * RF;
+    const sc  = y * stdPort;
+    const util = erc - 0.5 * A * sc * sc;
+    const stk  = {};
+    top3.forEach(t => { stk[t] = y * allocDict[t]; });
+    dataByA[A] = { y, w_rf: wrf, er_c: erc, std_c: sc, utility: util, stocks: stk };
+  }
+
+  // ── SPARKLINE DATA ─────────────────────────────────────────────────────────
+  const Afine = [], Uf = [], Yf = [];
+  for (let i = 0; i <= 40; i++) {
+    Afine.push(i);
+    const y  = i === 0 ? 1.0 : Math.min(Math.max((meanPort - RF) / (i * varPort), 0), 1);
+    const ec = y * meanPort + (1 - y) * RF;
+    const sc = y * stdPort;
+    Uf.push(ec - 0.5 * i * sc * sc);
+    Yf.push(y);
+  }
+
+  // ── A_TURN: điểm A mà y* = 1 (sau đó utility giảm) ──────────────────────
+  const Aturn = (meanPort - RF) / varPort;
+
+  // ── MVP estimate ──────────────────────────────────────────────────────────
+  const mv_vol = 0.0638, mv_ret = 0.0148;
+
+  return {
+    stocks, corrMatrix, combos,
+    tickers: top3,
+    weights: allocDict,
+    mean_port: meanPort, std_port: stdPort, var_port: varPort,
+    sharpe_port: sharpePort,
+    monthly_rf: RF,
+    data_by_A: dataByA,
+    A_turn: Aturn,
+    util_sp: Uf, ystar_sp: Yf, spark_A: Afine,
+    tang_sr: sharpePort, tang_vol: stdPort, tang_ret: meanPort,
+    mv_vol, mv_ret,
+    all_tickers: ['FPT','HPG','TCB','BSR','VNM'],
+  };
+})();
+
+
+/* ══ CONSTANTS ══ */
+const NY='#0D2B4E', GO='#E8A422', GN='#1A7A4A', RD='#C0392B', BL='#1565C0';
+const OR='#D46A12', PU='#6B3FA0', MU='#627B96';
+const C5=['#E65100','#B71C1C','#1565C0','#00695C','#6A1B9A'];
+const COMBO_COLORS=['#E8A422','#1565C0','#1A7A4A','#C0392B','#6B3FA0','#D46A12','#0277BD','#B8860B','#0D47A1','#E65100'];
+
+/* ══ HELPERS ══ */
+const pct = (v,d=2) => (v*100).toFixed(d)+'%';
+const fmtVND = v => {
+  const n=Math.round(v);
+  if(Math.abs(n)>=1e9) return (n/1e9).toFixed(2)+' tỷ';
+  if(Math.abs(n)>=1e6) return (n/1e6).toFixed(1)+' tr';
+  return n.toLocaleString('vi-VN')+' đ';
+};
+const fmtNum = (v,d=4) => (v*100).toFixed(d)+'%';
+
+/* ══ SECTION NAVIGATION ══ */
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const secMap={stocks:'sec-stocks',combos:'sec-combos',invest:'sec-invest',family:'sec-family',cal:'sec-cal'};
+  const btnMap={stocks:0,combos:1,invest:2,family:3,cal:4};
+  document.getElementById(secMap[id]).classList.add('active');
+  document.querySelectorAll('.nav-btn')[btnMap[id]].classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUILD SECTION A — STOCKS
+═══════════════════════════════════════════════════════════ */
+function buildStocks() {
+  const tks = D.all_tickers;
+
+  // KPI row
+  const kpiRow = document.getElementById('stock-kpi-row');
+  tks.forEach(t=>{
+    const s=D.stocks[t];
+    kpiRow.innerHTML += `
+      <div class="card kpi" style="border-top:3px solid ${s.color}">
+        <div class="lbl">${s.emoji} ${t}</div>
+        <div class="val ${s.mean>0?'pos':'neg'}">${pct(s.mean,2)}/tháng</div>
+        <div class="sub">σ=${pct(s.std,2)} · Sharpe ${s.sharpe.toFixed(2)}</div>
+      </div>`;
+  });
+
+  // Profile cards
+  const cards = document.getElementById('stock-profile-cards');
+  tks.forEach(t=>{
+    const s=D.stocks[t];
+    cards.innerHTML += `
+      <div class="stock-profile">
+        <div class="sp-hdr" style="background:linear-gradient(135deg,${s.color},${s.color2})">
+          <div style="position:absolute;top:10px;right:12px;font-size:1.6rem;opacity:.35">${s.emoji}</div>
+          <div class="sp-ticker">${t}</div>
+          <div class="sp-name">${s.name}</div>
+          <div class="sp-sector">${s.sector}</div>
+        </div>
+        <div class="sp-body">
+          <div class="sp-desc">${s.desc}</div>
+          <div class="sp-stats">
+            <div class="sp-stat"><div class="lbl">E(r)/tháng</div><div class="val ${s.mean>0?'pos':'neg'}">${pct(s.mean,4)}</div></div>
+            <div class="sp-stat"><div class="lbl">σ/tháng</div><div class="val">${pct(s.std,4)}</div></div>
+            <div class="sp-stat"><div class="lbl">Sharpe</div><div class="val ${s.sharpe>1?'pos':s.sharpe>0?'':'neg'}">${s.sharpe.toFixed(4)}</div></div>
+            <div class="sp-stat"><div class="lbl">Skewness</div><div class="val">${s.skew.toFixed(4)}</div></div>
+            <div class="sp-stat"><div class="lbl">Min Return</div><div class="val neg">${pct(s.min_r,2)}</div></div>
+            <div class="sp-stat"><div class="lbl">Max Return</div><div class="val pos">${pct(s.max_r,2)}</div></div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  // Correlation matrix
+  const wrap = document.getElementById('corr-matrix-wrap');
+  const tks2=D.all_tickers;
+  let html='<table class="tbl" style="font-size:.75rem"><thead><tr><th></th>';
+  tks2.forEach(t=>html+=`<th class="txt-c" style="font-family:var(--mo)">${t}</th>`);
+  html+='</tr></thead><tbody>';
+  tks2.forEach(r=>{
+    html+=`<tr><td style="font-family:var(--mo);font-weight:700;color:var(--ny)">${r}</td>`;
+    tks2.forEach(c=>{
+      const v=D.corrMatrix[r][c];
+      let bg='',col='';
+      if(r===c){ bg='background:var(--ny);'; col='color:#fff;'; }
+      else if(v>0.5){ bg='background:rgba(192,57,43,.15);'; }
+      else if(v>0.3){ bg='background:rgba(232,164,34,.12);'; }
+      else{ bg='background:var(--lt);'; }
+      html+=`<td class="txt-c mono" style="${bg}${col}font-size:.8rem">${v.toFixed(2)}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+
+  // Summary table
+  const sb=document.getElementById('summary-tbody');
+  tks.forEach(t=>{
+    const s=D.stocks[t];
+    sb.innerHTML+=`<tr>
+      <td style="font-family:var(--co);font-weight:800;color:${s.color}">${t}</td>
+      <td class="txt-r mono ${s.mean>0?'':''}${s.mean>0?'bold':''}" style="color:${s.mean>0?GN:RD}">${pct(s.mean,4)}</td>
+      <td class="txt-r mono">${pct(s.std,4)}</td>
+      <td class="txt-r mono ${s.sharpe>1.5?'bold':''}" style="color:${s.sharpe>1.5?GN:s.sharpe>1?OR:RD}">${s.sharpe.toFixed(4)}</td>
+      <td class="txt-r mono">${s.skew.toFixed(4)}</td>
+    </tr>`;
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUILD SECTION B — COMBOS
+═══════════════════════════════════════════════════════════ */
+function buildCombos() {
+  // Cards
+  const grid=document.getElementById('combo-cards');
+  D.combos.forEach((c,i)=>{
+    const col=COMBO_COLORS[i];
+    const rankBg=i===0?GO:i===1?'#C0C0C0':i===2?'#CD7F32':'#aaa';
+    grid.innerHTML+=`
+      <div class="combo-card ${i===0?'rank1':''}" onclick="showComboDetail(${i})">
+        <div class="combo-rank" style="background:${rankBg}">${i+1}</div>
+        <div class="combo-hdr">
+          <div class="combo-name">${c.combo}</div>
+          <div class="combo-sr">Sharpe: ${c.sr.toFixed(4)}</div>
+        </div>
+        <div class="combo-body">
+          <div class="combo-metric"><span class="lbl">E(Rp)</span><span class="val" style="color:${GN}">${pct(c.ret,4)}</span></div>
+          <div class="combo-metric"><span class="lbl">σ(Rp)</span><span class="val">${pct(c.vol,4)}</span></div>
+          <div class="w-bar-wrap">${
+            Object.entries(c.weights).map(([tk,w])=>`
+              <div class="w-bar-row">
+                <div class="w-bar-lbl">${tk}</div>
+                <div class="w-bar-tr"><div class="w-bar-fl" style="width:${w*100}%;background:${col}"></div></div>
+                <div class="w-bar-pct">${(w*100).toFixed(0)}%</div>
+              </div>`).join('')
+          }</div>
+        </div>
+      </div>`;
+  });
+
+  // Table
+  const tb=document.getElementById('combo-tbody');
+  D.combos.forEach((c,i)=>{
+    const col=COMBO_COLORS[i];
+    tb.innerHTML+=`<tr ${i===0?'style="background:var(--go4)"':''}>
+      <td class="mono txt-c bold" style="color:${i===0?GO:MU}">${i+1}</td>
+      <td style="font-family:var(--co);font-weight:800;color:${col}">${c.combo}</td>
+      <td class="txt-r mono" style="color:${GN}">${pct(c.ret,4)}</td>
+      <td class="txt-r mono">${pct(c.vol,4)}</td>
+      <td class="txt-r mono bold" style="color:${c.sr>1.8?GN:c.sr>1.3?OR:RD}">${c.sr.toFixed(4)}</td>
+      <td style="font-size:.75rem">${Object.entries(c.weights).map(([k,v])=>`<span style="font-family:var(--mo);color:${col}">${k}:${(v*100).toFixed(0)}%</span>`).join(' ')}</td>
+    </tr>`;
+  });
+
+  showComboDetail(0);
+  buildComboScatter(0);
+}
+
+function showComboDetail(idx) {
+  const c=D.combos[idx];
+  const col=COMBO_COLORS[idx];
+  document.querySelectorAll('.combo-card').forEach((el,i)=>el.style.borderColor=i===idx?col:'');
+  const det=document.getElementById('combo-detail-content');
+  det.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+      <div>
+        <div style="font-family:var(--co);font-size:1.5rem;font-weight:800;color:${col}">${c.combo}</div>
+        <div style="font-size:.8rem;color:var(--mu);margin-top:2px">Tổ hợp ${idx+1}/10 · ${idx===0?'🏆 Sharpe tối ưu':''}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mo);font-size:1.3rem;font-weight:800;color:${col}">${c.sr.toFixed(4)}</div>
+        <div style="font-size:.72rem;color:var(--mu)">Sharpe Ratio</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+      <div style="background:var(--lt);border-radius:6px;padding:10px 12px">
+        <div style="font-size:.68rem;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">E(Rp) / tháng</div>
+        <div style="font-family:var(--mo);font-size:1.1rem;font-weight:700;color:${GN}">${pct(c.ret,4)}</div>
+      </div>
+      <div style="background:var(--lt);border-radius:6px;padding:10px 12px">
+        <div style="font-size:.68rem;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">σ(Rp) / tháng</div>
+        <div style="font-family:var(--mo);font-size:1.1rem;font-weight:700;color:${NY}">${pct(c.vol,4)}</div>
+      </div>
+      <div style="background:var(--lt);border-radius:6px;padding:10px 12px">
+        <div style="font-size:.68rem;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">Sharpe Ratio</div>
+        <div style="font-family:var(--mo);font-size:1.1rem;font-weight:700;color:${col}">${c.sr.toFixed(4)}</div>
+      </div>
+    </div>
+    <div style="margin-top:10px">${
+      Object.entries(c.weights).map(([tk,w])=>`
+        <div class="w-bar-row" style="margin-bottom:7px">
+          <div style="width:42px;font-family:var(--mo);font-size:.85rem;font-weight:700;color:${col}">${tk}</div>
+          <div style="flex:1;height:18px;background:var(--lt);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${w*100}%;background:${col};border-radius:4px;display:flex;align-items:center;padding-left:8px">
+              <span style="font-size:.65rem;color:#fff;font-weight:700;font-family:var(--mo)">${(w*100).toFixed(1)}%</span>
+            </div>
+          </div>
+          <div style="width:38px;text-align:right;font-family:var(--mo);font-size:.82rem;font-weight:600;color:${MU}">${(w*100).toFixed(1)}%</div>
+        </div>`).join('')
+    }</div>`;
+  buildComboScatter(idx);
+}
+
+function buildComboScatter(selIdx) {
+  const svg=document.getElementById('combo-scatter');
+  const ns='http://www.w3.org/2000/svg';
+  const W=400,H=210,PL=44,PR=16,PT=14,PB=30;
+  svg.innerHTML='';
+  const vols=D.combos.map(c=>c.vol), rets=D.combos.map(c=>c.ret);
+  const mnV=Math.min(...vols)*0.92,mxV=Math.max(...vols)*1.05;
+  const mnR=Math.min(...rets)*0.92,mxR=Math.max(...rets)*1.06;
+  const sx=v=>PL+(v-mnV)/(mxV-mnV)*(W-PL-PR);
+  const sy=r=>H-PB-(r-mnR)/(mxR-mnR)*(H-PT-PB);
+
+  // grid
+  [0,.25,.5,.75,1].forEach(f=>{
+    const y=PT+f*(H-PT-PB);
+    const gl=document.createElementNS(ns,'line');
+    gl.setAttribute('x1',PL);gl.setAttribute('x2',W-PR);
+    gl.setAttribute('y1',y);gl.setAttribute('y2',y);
+    gl.setAttribute('stroke','#E8EFF8');gl.setAttribute('stroke-width','1');
+    svg.appendChild(gl);
+    const lt=document.createElementNS(ns,'text');
+    lt.setAttribute('x',PL-5);lt.setAttribute('y',y+3);
+    lt.setAttribute('text-anchor','end');lt.setAttribute('font-size','7.5');
+    lt.setAttribute('fill',MU);lt.setAttribute('font-family','JetBrains Mono,monospace');
+    lt.textContent=pct(mnR+(1-f)*(mxR-mnR),2);
+    svg.appendChild(lt);
+  });
+
+  D.combos.forEach((c,i)=>{
+    const isSel=i===selIdx;
+    const col=COMBO_COLORS[i];
+    const circle=document.createElementNS(ns,'circle');
+    circle.setAttribute('cx',sx(c.vol));circle.setAttribute('cy',sy(c.ret));
+    circle.setAttribute('r',isSel?9:5.5);
+    circle.setAttribute('fill',isSel?col:'none');
+    circle.setAttribute('stroke',col);circle.setAttribute('stroke-width',isSel?2.5:1.8);
+    circle.setAttribute('opacity',isSel?1:0.7);
+    circle.style.cursor='pointer';
+    circle.onclick=()=>showComboDetail(i);
+    svg.appendChild(circle);
+    if(isSel||i<3){
+      const tl=document.createElementNS(ns,'text');
+      tl.setAttribute('x',sx(c.vol)+(isSel?11:8));tl.setAttribute('y',sy(c.ret)+3);
+      tl.setAttribute('font-size','8');tl.setAttribute('font-weight','700');
+      tl.setAttribute('fill',col);tl.setAttribute('font-family','Barlow Condensed,sans-serif');
+      tl.textContent=c.combo;
+      svg.appendChild(tl);
+    }
+  });
+
+  // axis labels
+  const xl=document.createElementNS(ns,'text');
+  xl.setAttribute('x',W/2);xl.setAttribute('y',H-4);
+  xl.setAttribute('text-anchor','middle');xl.setAttribute('font-size','8.5');
+  xl.setAttribute('fill',MU);xl.textContent='Std Dev σ(Rp)';
+  svg.appendChild(xl);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUILD SECTION C — INVESTMENT
+═══════════════════════════════════════════════════════════ */
+function buildInvest() {
+  const sel=document.getElementById('inv-a');
+  for(let a=0;a<=40;a++){
+    const opt=document.createElement('option');
+    opt.value=a; opt.textContent='A = '+a+(a===0?' (Risk Neutral)':a<=3?' (Tích cực)':a<=10?' (Trung bình)':' (Thận trọng)');
+    if(a===3) opt.selected=true;
+    sel.appendChild(opt);
+  }
+  calcInvest();
+}
+
+function calcInvest() {
+  const W=parseFloat(document.getElementById('inv-amount').value)||200000000;
+  const A=parseInt(document.getElementById('inv-a').value);
+  const d=D.data_by_A[A];
+  if(!d) return;
+
+  const W_risky=d.y*W, W_rf=d.w_rf*W;
+  const er_c=d.er_c, std_c=d.std_c, util=d.utility;
+
+  document.getElementById('inv-results').innerHTML=`
+    <div class="ir-card gold"><div class="ir-lbl">Tổng Vốn Đầu Tư</div><div class="ir-val">${fmtVND(W)}</div><div class="ir-sub">A = ${A} · y* = ${pct(d.y,1)}</div></div>
+    <div class="ir-card navy"><div class="ir-lbl">Portfolio P (Rủi Ro)</div><div class="ir-val">${fmtVND(W_risky)}</div><div class="ir-sub">${pct(d.y,1)} vốn</div></div>
+    <div class="ir-card green"><div class="ir-lbl">E(Rc) / tháng</div><div class="ir-val">${pct(er_c,4)}</div><div class="ir-sub">= ${fmtVND(er_c*W)} kỳ vọng</div></div>
+    <div class="ir-card red"><div class="ir-lbl">Utility U(C)</div><div class="ir-val">${util.toFixed(6)}</div><div class="ir-sub">${Math.abs(A-D.A_turn)<1?'★ Gần A* tối ưu':A<D.A_turn?'↑ Dưới A*':'↓ Trên A*'}</div></div>`;
+
+  const items=[
+    {lbl:'Trái Phiếu CP (Phi RR)', w:d.w_rf, amt:W_rf, col:'#8FA3B8'},
+    ...D.tickers.map((t,i)=>({lbl:t,w:d.stocks[t],amt:d.stocks[t]*W,col:C5[i]}))
+  ].filter(x=>x.w>0.001);
+
+  buildPie('pie-chart',items,W);
+  buildAllocBar('bar-alloc',items,W);
+
+  const tb=document.getElementById('inv-table-body');
+  tb.innerHTML='';
+  items.forEach(item=>{
+    tb.innerHTML+=`<tr>
+      <td style="font-family:var(--co);font-weight:800;font-size:.88rem;color:${item.col}">${item.lbl}</td>
+      <td style="font-size:.72rem;color:var(--mu)">${item.lbl==='Trái Phiếu CP (Phi RR)'?'Tài sản phi rủi ro':'Danh mục rủi ro P'}</td>
+      <td class="txt-r mono bold">${pct(item.w,2)}</td>
+      <td class="txt-r mono bold">${fmtVND(item.amt)}</td>
+      <td class="txt-r mono" style="color:var(--gn)">${pct(er_c,4)}</td>
+      <td class="txt-r mono" style="color:var(--rd)">${pct(std_c,4)}</td>
+      <td class="txt-r mono">${util.toFixed(6)}</td>
+    </tr>`;
+  });
+
+  buildSpark('sp-u',D.util_sp,D.spark_A,GO,A,'Utility U(C)');
+  buildSpark('sp-y',D.ystar_sp,D.spark_A,BL,A,'y* (Tỷ trọng rủi ro)');
+}
+
+function buildPie(svgId,items,total){
+  const svg=document.getElementById(svgId);
+  if(!svg)return;
+  const ns='http://www.w3.org/2000/svg';
+  const W=400,H=280,CX=155,CY=135,R=110,IR=50;
+  svg.innerHTML='';
+  let st=-Math.PI/2;
+  const tw=items.reduce((s,x)=>s+x.w,0);
+  items.forEach(item=>{
+    const ang=(item.w/tw)*2*Math.PI, ea=st+ang, ma=st+ang/2;
+    const x1=CX+R*Math.cos(st),y1=CY+R*Math.sin(st);
+    const x2=CX+R*Math.cos(ea),y2=CY+R*Math.sin(ea);
+    const xi1=CX+IR*Math.cos(st),yi1=CY+IR*Math.sin(st);
+    const xi2=CX+IR*Math.cos(ea),yi2=CY+IR*Math.sin(ea);
+    const la=ang>Math.PI?1:0;
+    const p=document.createElementNS(ns,'path');
+    p.setAttribute('d',`M ${xi1} ${yi1} L ${x1} ${y1} A ${R} ${R} 0 ${la} 1 ${x2} ${y2} L ${xi2} ${yi2} A ${IR} ${IR} 0 ${la} 0 ${xi1} ${yi1} Z`);
+    p.setAttribute('fill',item.col);p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','2.5');
+    svg.appendChild(p);
+    if(item.w>0.05){
+      const lx=CX+(R+22)*Math.cos(ma),ly=CY+(R+22)*Math.sin(ma);
+      const lt=document.createElementNS(ns,'text');
+      lt.setAttribute('x',lx);lt.setAttribute('y',ly);
+      lt.setAttribute('text-anchor','middle');lt.setAttribute('font-size','9.5');
+      lt.setAttribute('font-weight','800');lt.setAttribute('fill',item.col);
+      lt.setAttribute('font-family','Barlow Condensed,sans-serif');
+      lt.textContent=item.lbl+' '+pct(item.w,1);
+      svg.appendChild(lt);
+    }
+    st=ea;
+  });
+  // center
+  [['Total',9,NY],['',4,'#fff'],[fmtVND(total),9,GO]].forEach(([txt,fs,col],i)=>{
+    if(!txt)return;
+    const t=document.createElementNS(ns,'text');
+    t.setAttribute('x',CX);t.setAttribute('y',CY+(i-1)*14);
+    t.setAttribute('text-anchor','middle');t.setAttribute('font-size',fs+'');
+    t.setAttribute('font-weight','800');t.setAttribute('fill',col);
+    t.setAttribute('font-family',fs>9?'JetBrains Mono,monospace':'Barlow Condensed,sans-serif');
+    t.textContent=txt;svg.appendChild(t);
+  });
+  // legend
+  const LX=295,LY=30;
+  items.forEach((item,i)=>{
+    const iy=LY+i*28;
+    const rect=document.createElementNS(ns,'rect');
+    rect.setAttribute('x',LX);rect.setAttribute('y',iy);
+    rect.setAttribute('width',11);rect.setAttribute('height',11);
+    rect.setAttribute('fill',item.col);rect.setAttribute('rx','2');
+    svg.appendChild(rect);
+    const lt=document.createElementNS(ns,'text');
+    lt.setAttribute('x',LX+15);lt.setAttribute('y',iy+9);
+    lt.setAttribute('font-size','9');lt.setAttribute('font-weight','700');
+    lt.setAttribute('fill',NY);lt.setAttribute('font-family','Barlow Condensed,sans-serif');
+    lt.textContent=item.lbl+': '+fmtVND(item.amt);
+    svg.appendChild(lt);
+  });
+}
+
+function buildAllocBar(svgId,items,total){
+  const svg=document.getElementById(svgId);
+  if(!svg)return;
+  const ns='http://www.w3.org/2000/svg';
+  const W=440,H=Math.max(80,items.length*48+20),PL=80,PR=130,PT=14,PB=20;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML='';
+  const maxA=Math.max(...items.map(x=>x.amt));
+  const bh=(H-PT-PB)/items.length;
+  items.forEach((item,i)=>{
+    const bw=(item.amt/maxA)*(W-PL-PR);
+    const by=PT+i*bh+bh*0.1,bh2=bh*0.8;
+    const rect=document.createElementNS(ns,'rect');
+    rect.setAttribute('x',PL);rect.setAttribute('y',by);
+    rect.setAttribute('width',bw||1);rect.setAttribute('height',bh2);
+    rect.setAttribute('fill',item.col);rect.setAttribute('rx','4');rect.setAttribute('opacity','0.88');
+    svg.appendChild(rect);
+    const ll=document.createElementNS(ns,'text');
+    ll.setAttribute('x',PL-6);ll.setAttribute('y',by+bh2/2+4);
+    ll.setAttribute('text-anchor','end');ll.setAttribute('font-size','10');
+    ll.setAttribute('font-weight','800');ll.setAttribute('fill',item.col);
+    ll.setAttribute('font-family','Barlow Condensed,sans-serif');
+    ll.textContent=item.lbl;svg.appendChild(ll);
+    const vr=document.createElementNS(ns,'text');
+    vr.setAttribute('x',PL+bw+8);vr.setAttribute('y',by+bh2/2+4);
+    vr.setAttribute('font-size','8.5');vr.setAttribute('font-weight','700');
+    vr.setAttribute('fill',item.col);vr.setAttribute('font-family','JetBrains Mono,monospace');
+    vr.textContent=fmtVND(item.amt)+' ('+pct(item.w,1)+')';
+    svg.appendChild(vr);
+  });
+}
+
+function buildSpark(sid,vals,Av,col,aA,label){
+  const svg=document.getElementById(sid);if(!svg)return;
+  const W=500,H=150,PL=40,PR=14,PT=10,PB=28;
+  const mn=Math.min(...vals),mx=Math.max(...vals),rn=mx-mn||1;
+  const xs=vals.map((_,i)=>PL+i*(W-PL-PR)/(vals.length-1));
+  const ys=vals.map(v=>PT+(1-(v-mn)/rn)*(H-PT-PB));
+  const ns='http://www.w3.org/2000/svg';
+  svg.innerHTML='';
+  [0,.25,.5,.75,1].forEach(f=>{
+    const y=PT+f*(H-PT-PB);
+    const gl=document.createElementNS(ns,'line');
+    gl.setAttribute('x1',PL);gl.setAttribute('x2',W-PR);
+    gl.setAttribute('y1',y);gl.setAttribute('y2',y);
+    gl.setAttribute('stroke','#E8EFF8');gl.setAttribute('stroke-width','1');
+    svg.appendChild(gl);
+    const lt=document.createElementNS(ns,'text');
+    lt.setAttribute('x',PL-4);lt.setAttribute('y',y+3);
+    lt.setAttribute('text-anchor','end');lt.setAttribute('font-size','7.5');
+    lt.setAttribute('fill',MU);lt.setAttribute('font-family','JetBrains Mono,monospace');
+    lt.textContent=(mn+(1-f)*rn).toFixed(4);
+    svg.appendChild(lt);
+  });
+  // A_turn line
+  const ai=Av.findIndex(a=>Math.abs(a-D.A_turn)<0.85);
+  if(ai>=0){
+    const vl=document.createElementNS(ns,'line');
+    vl.setAttribute('x1',xs[ai]);vl.setAttribute('x2',xs[ai]);
+    vl.setAttribute('y1',PT);vl.setAttribute('y2',H-PB);
+    vl.setAttribute('stroke',GO);vl.setAttribute('stroke-width','1.5');
+    vl.setAttribute('stroke-dasharray','4,3');
+    svg.appendChild(vl);
+    const lt=document.createElementNS(ns,'text');
+    lt.setAttribute('x',xs[ai]+3);lt.setAttribute('y',PT+12);
+    lt.setAttribute('font-size','7.5');lt.setAttribute('fill',GO);
+    lt.setAttribute('font-weight','700');lt.setAttribute('font-family','Barlow Condensed,sans-serif');
+    lt.textContent='A*='+D.A_turn.toFixed(1);
+    svg.appendChild(lt);
+  }
+  // area
+  const area=document.createElementNS(ns,'polygon');
+  area.setAttribute('points',xs.map((x,i)=>x+','+ys[i]).join(' ')+` ${xs[xs.length-1]},${H-PB} ${xs[0]},${H-PB}`);
+  area.setAttribute('fill',col);area.setAttribute('opacity','.1');
+  svg.appendChild(area);
+  // line
+  const poly=document.createElementNS(ns,'polyline');
+  poly.setAttribute('points',xs.map((x,i)=>x+','+ys[i]).join(' '));
+  poly.setAttribute('fill','none');poly.setAttribute('stroke',col);
+  poly.setAttribute('stroke-width','2');poly.setAttribute('stroke-linejoin','round');
+  svg.appendChild(poly);
+  // dots
+  vals.forEach((v,i)=>{
+    const ac=Math.abs(Av[i]-aA)<0.6;
+    const ci=document.createElementNS(ns,'circle');
+    ci.setAttribute('cx',xs[i]);ci.setAttribute('cy',ys[i]);
+    ci.setAttribute('r',ac?6:2.5);ci.setAttribute('fill',ac?col:'white');
+    ci.setAttribute('stroke',col);ci.setAttribute('stroke-width','1.8');
+    svg.appendChild(ci);
+    if(i%5===0||ac){
+      const xl=document.createElementNS(ns,'text');
+      xl.setAttribute('x',xs[i]);xl.setAttribute('y',H-PB+12);
+      xl.setAttribute('text-anchor','middle');xl.setAttribute('font-size','7.5');
+      xl.setAttribute('fill',MU);xl.textContent=Math.round(Av[i]);
+      svg.appendChild(xl);
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUILD SECTION E — CAL / EF CHART
+═══════════════════════════════════════════════════════════ */
+function buildCAL() {
+  const RF=D.monthly_rf;
+  const meanP=D.mean_port, stdP=D.std_port;
+
+  // KPI
+  const kpiRow=document.getElementById('cal-kpi-row');
+  kpiRow.innerHTML=`
+    <div class="card kpi"><div class="lbl">E(Rp) Portfolio P</div><div class="val pos">${pct(meanP,4)}/tháng</div><div class="sub">Tỷ suất sinh lợi kỳ vọng</div></div>
+    <div class="card kpi"><div class="lbl">σ(Rp) Portfolio P</div><div class="val">${pct(stdP,4)}/tháng</div><div class="sub">Độ lệch chuẩn</div></div>
+    <div class="card kpi"><div class="lbl">Sharpe Ratio</div><div class="val pos">${D.sharpe_port.toFixed(4)}</div><div class="sub">(E(Rp)−Rf)/σ(Rp)</div></div>
+    <div class="card kpi"><div class="lbl">Rf / tháng</div><div class="val" style="color:var(--mu)">${pct(RF,4)}</div><div class="sub">VN Gov Bond 10Y</div></div>`;
+
+  // Stats tables
+  const calSt=document.getElementById('cal-stats-tbody');
+  [
+    ['E(Rp) / tháng', pct(meanP,4)],
+    ['σ(Rp) / tháng', pct(stdP,4)],
+    ['σ²(Rp) / tháng', D.var_port.toFixed(6)],
+    ['Sharpe Ratio', D.sharpe_port.toFixed(4)],
+    ['Rf / tháng', pct(RF,4)],
+    ['Tổ Hợp', D.tickers.join('-')],
+    ['Trọng Số', Object.entries(D.weights).map(([k,v])=>`${k}:${(v*100).toFixed(0)}%`).join(' ')],
+  ].forEach(([l,v])=>{
+    calSt.innerHTML+=`<tr><td>${l}</td><td class="txt-r mono bold">${v}</td></tr>`;
+  });
+
+  const d3=D.data_by_A[3];
+  const calCt=document.getElementById('cal-c-tbody');
+  [
+    ['A (mức rủi ro)', '3'],
+    ['y* (tỷ trọng P)', pct(d3.y,1)],
+    ['w_rf (tỷ trọng TP)', pct(d3.w_rf,1)],
+    ['E(Rc) / tháng', pct(d3.er_c,4)],
+    ['σ(Rc) / tháng', pct(d3.std_c,4)],
+    ['Utility U(C)', d3.utility.toFixed(6)],
+  ].forEach(([l,v])=>{
+    calCt.innerHTML+=`<tr><td>${l}</td><td class="txt-r mono bold">${v}</td></tr>`;
+  });
+
+  // Draw CAL + EF chart
+  buildCALChart();
+}
+
+function buildCALChart() {
+  const svg=document.getElementById('cal-chart');
+  const ns='http://www.w3.org/2000/svg';
+  const W=640,H=380,PL=56,PR=30,PT=20,PB=40;
+  svg.innerHTML='';
+  const RF=D.monthly_rf;
+  const meanP=D.mean_port,stdP=D.std_port;
+
+  // Generate Efficient Frontier points
+  const efPoints=[];
+  const mv={ret:D.mv_ret,vol:D.mv_vol};
+  // Parametric EF (simplified parabola around MVP)
+  for(let i=0;i<=60;i++){
+    const t=i/60;
+    const vol=D.mv_vol*(1+t*0.8);
+    // Simplified: use the Markowitz "bullet" shape
+    const ret=D.mv_ret+Math.sqrt(Math.max(0,(vol*vol-D.mv_vol*D.mv_vol)))*0.22;
+    efPoints.push({vol,ret});
+  }
+
+  // CAL points
+  const calPts=[
+    {vol:0,ret:RF},
+    {vol:stdP*1.5,ret:RF+D.sharpe_port*stdP*1.5}
+  ];
+
+  // all points for scale
+  const allVols=[0,...efPoints.map(p=>p.vol),calPts[1].vol];
+  const allRets=[RF,...efPoints.map(p=>p.ret),calPts[1].ret];
+  const mnV=0, mxV=Math.max(...allVols)*1.1;
+  const mnR=RF*0.5, mxR=Math.max(...allRets)*1.1;
+
+  const sx=v=>PL+(v-mnV)/(mxV-mnV)*(W-PL-PR);
+  const sy=r=>H-PB-(r-mnR)/(mxR-mnR)*(H-PT-PB);
+
+  // Grid
+  for(let i=0;i<=5;i++){
+    const f=i/5;
+    const y=PT+f*(H-PT-PB);
+    const gl=document.createElementNS(ns,'line');
+    gl.setAttribute('x1',PL);gl.setAttribute('x2',W-PR);
+    gl.setAttribute('y1',y);gl.setAttribute('y2',y);
+    gl.setAttribute('stroke','#E8EFF8');gl.setAttribute('stroke-width','1');
+    svg.appendChild(gl);
+    const lt=document.createElementNS(ns,'text');
+    lt.setAttribute('x',PL-6);lt.setAttribute('y',y+3);
+    lt.setAttribute('text-anchor','end');lt.setAttribute('font-size','9');
+    lt.setAttribute('fill',MU);lt.setAttribute('font-family','JetBrains Mono,monospace');
+    lt.textContent=pct(mnR+(1-f)*(mxR-mnR),2);
+    svg.appendChild(lt);
+
+    const vf=f;
+    const gv=document.createElementNS(ns,'line');
+    const vx=PL+vf*(W-PL-PR);
+    gv.setAttribute('x1',vx);gv.setAttribute('x2',vx);
+    gv.setAttribute('y1',PT);gv.setAttribute('y2',H-PB);
+    gv.setAttribute('stroke','#E8EFF8');gv.setAttribute('stroke-width','1');
+    svg.appendChild(gv);
+    const xl=document.createElementNS(ns,'text');
+    xl.setAttribute('x',vx);xl.setAttribute('y',H-PB+14);
+    xl.setAttribute('text-anchor','middle');xl.setAttribute('font-size','8.5');
+    xl.setAttribute('fill',MU);xl.setAttribute('font-family','JetBrains Mono,monospace');
+    xl.textContent=pct(mnV+vf*(mxV-mnV),1);
+    svg.appendChild(xl);
+  }
+
+  // Axis labels
+  const yl=document.createElementNS(ns,'text');
+  yl.setAttribute('x',12);yl.setAttribute('y',H/2);
+  yl.setAttribute('text-anchor','middle');yl.setAttribute('transform',`rotate(-90,12,${H/2})`);
+  yl.setAttribute('font-size','10');yl.setAttribute('fill',MU);yl.textContent='E(R) % / tháng';
+  svg.appendChild(yl);
+  const xlbl=document.createElementNS(ns,'text');
+  xlbl.setAttribute('x',W/2);xlbl.setAttribute('y',H-2);
+  xlbl.setAttribute('text-anchor','middle');xlbl.setAttribute('font-size','10');
+  xlbl.setAttribute('fill',MU);xlbl.textContent='σ % / tháng';
+  svg.appendChild(xlbl);
+
+  // EF curve
+  const efPath=document.createElementNS(ns,'polyline');
+  efPath.setAttribute('points',efPoints.map(p=>`${sx(p.vol)},${sy(p.ret)}`).join(' '));
+  efPath.setAttribute('fill','none');efPath.setAttribute('stroke',NY);
+  efPath.setAttribute('stroke-width','2.5');efPath.setAttribute('stroke-linejoin','round');
+  svg.appendChild(efPath);
+
+  // CAL line
+  const calLine=document.createElementNS(ns,'line');
+  calLine.setAttribute('x1',sx(calPts[0].vol));calLine.setAttribute('y1',sy(calPts[0].ret));
+  calLine.setAttribute('x2',sx(calPts[1].vol));calLine.setAttribute('y2',sy(calPts[1].ret));
+  calLine.setAttribute('stroke',GO);calLine.setAttribute('stroke-width','2');
+  calLine.setAttribute('stroke-dasharray','5,4');
+  svg.appendChild(calLine);
+
+  // Points
+  const pts=[
+    {x:0,y:RF,col:'#8FA3B8',r:6,lbl:'Rf'},
+    {x:D.mv_vol,y:D.mv_ret,col:'#6B3FA0',r:7,lbl:'MVP'},
+    {x:stdP,y:meanP,col:RD,r:9,lbl:'P*'},
+    {x:d3?.std_c||stdP*0.8,y:d3?.er_c||meanP*0.9,col:GN,r:8,lbl:'C (A=3)'},
+  ];
+  pts.forEach(p=>{
+    const ci=document.createElementNS(ns,'circle');
+    ci.setAttribute('cx',sx(p.x));ci.setAttribute('cy',sy(p.y));
+    ci.setAttribute('r',p.r);ci.setAttribute('fill',p.col);
+    ci.setAttribute('stroke','#fff');ci.setAttribute('stroke-width','2');
+    svg.appendChild(ci);
+    const lt=document.createElementNS(ns,'text');
+    lt.setAttribute('x',sx(p.x)+p.r+4);lt.setAttribute('y',sy(p.y)+4);
+    lt.setAttribute('font-size','9');lt.setAttribute('font-weight','800');
+    lt.setAttribute('fill',p.col);lt.setAttribute('font-family','Barlow Condensed,sans-serif');
+    lt.textContent=p.lbl;
+    svg.appendChild(lt);
+  });
+
+  const d3d=D.data_by_A[3];
+}
+
+/* ══ INIT ══ */
+buildStocks();
+buildCombos();
+buildInvest();
+buildCAL();
+</script>
+</body>
+</html>
